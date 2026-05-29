@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mimic 架构伴随设计</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #5a6872;
+      --line: #c9d4dc;
+      --bg: #f7f5ef;
+      --panel: #ffffff;
+      --capture: #e8f3ff;
+      --understand: #eaf7ef;
+      --acquire: #fff1db;
+      --skill: #f1edff;
+      --verify: #e7f7f5;
+      --install: #edf1f4;
+      --risk: #ffe7e0;
+      --accent: #1d6f78;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 860px;
+    }
+
+    .band {
+      background: rgba(255, 255, 255, 0.62);
+      border-top: 1px solid rgba(23, 32, 38, 0.08);
+      border-bottom: 1px solid rgba(23, 32, 38, 0.08);
+      padding: 20px;
+      margin: 22px -20px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(132px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .stage,
+    .module,
+    .artifact,
+    .capability {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 112px;
+      box-shadow: 0 1px 0 rgba(23, 32, 38, 0.04);
+    }
+
+    .stage {
+      position: relative;
+      min-width: 132px;
+    }
+
+    .stage::after {
+      content: "→";
+      position: absolute;
+      right: -14px;
+      top: 42px;
+      color: var(--accent);
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    .stage:last-child::after {
+      content: "";
+    }
+
+    .stage.capture {
+      background: var(--capture);
+    }
+
+    .stage.trace,
+    .stage.understand {
+      background: var(--understand);
+    }
+
+    .stage.acquire {
+      background: var(--acquire);
+    }
+
+    .stage.skill {
+      background: var(--skill);
+    }
+
+    .stage.verify,
+    .stage.publish {
+      background: var(--verify);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-weight: 760;
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .desktop-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 14px;
+      min-height: 430px;
+    }
+
+    .sidebar,
+    .workspace,
+    .inspector {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .sidebar {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .nav-item,
+    .setting-row,
+    .timeline-row {
+      border: 1px solid rgba(23, 32, 38, 0.12);
+      border-radius: 8px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+    }
+
+    .nav-item.active {
+      border-color: var(--accent);
+      background: #e7f7f5;
+    }
+
+    .record-area {
+      border: 2px dashed #8bb8bf;
+      border-radius: 8px;
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #f2fbfa;
+      margin-bottom: 12px;
+      padding: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 8px;
+    }
+
+    .inspector {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .preview-pane {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .file-tree,
+    .code-preview {
+      border: 1px solid rgba(23, 32, 38, 0.14);
+      border-radius: 8px;
+      background: #fbfcfc;
+      padding: 12px;
+      min-height: 180px;
+      font-size: 13px;
+    }
+
+    .file-tree code,
+    .code-preview code {
+      display: block;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      font-weight: 600;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .artifact-flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .artifact {
+      min-height: auto;
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    code {
+      color: #174a54;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .capability-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .capability {
+      min-height: 160px;
+    }
+
+    .capability:nth-child(1) {
+      background: #eaf7ef;
+    }
+
+    .capability:nth-child(2) {
+      background: #e8f3ff;
+    }
+
+    .capability:nth-child(3) {
+      background: #f1edff;
+    }
+
+    .capability:nth-child(4) {
+      background: var(--risk);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--accent);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--ink);
+    }
+
+    @media (max-width: 880px) {
+      main {
+        padding: 24px 16px 36px;
+      }
+
+      .grid,
+      .desktop-shell,
+      .preview-pane,
+      .module-grid,
+      .capability-ladder {
+        grid-template-columns: 1fr;
+      }
+
+      .artifact {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">MVP 架构伴随设计</div>
+      <h1>从一次桌面演示生成可执行 Codex 技能</h1>
+      <p>这张图把我们目前认可的方向放到一个可讨论的画布上：macOS 优先、本地流水线、录屏为主证据、授权上下文为增强证据、最终生成本机 Codex skill，并通过沙盒试运行验证。</p>
+    </header>
+
+    <section class="band">
+      <h2>桌面应用外壳</h2>
+      <div class="desktop-shell" aria-label="桌面应用外壳">
+        <aside class="sidebar">
+          <div class="eyebrow">macOS App</div>
+          <div class="nav-item active">
+            <div class="title">录制会话</div>
+            <div class="desc">开始、暂停、结束录屏，填写任务目标。</div>
+          </div>
+          <div class="nav-item">
+            <div class="title">权限中心</div>
+            <div class="desc">屏幕录制、辅助功能、文件监控、浏览器访问。</div>
+          </div>
+          <div class="nav-item">
+            <div class="title">技能库</div>
+            <div class="desc">查看、验证、安装和导出生成的 skills。</div>
+          </div>
+          <div class="nav-item">
+            <div class="title">运行历史</div>
+            <div class="desc">回看每次录制、模型理解和验证报告。</div>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div class="toolbar">
+            <div class="button primary">开始录屏</div>
+            <div class="button">选择窗口</div>
+            <div class="button">目标描述</div>
+            <div class="button">结束并分析</div>
+          </div>
+          <div class="record-area">
+            <div>
+              <div class="title">当前演示画面预览</div>
+              <div class="desc">用户在任意桌面 App 中示范任务；这里显示录制状态、音频/屏幕权限和已采集事件数量。</div>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-row"><strong>00:05</strong> 切换到浏览器窗口，URL 变化</div>
+            <div class="timeline-row"><strong>00:18</strong> 输入任务相关文本，剪贴板变化</div>
+            <div class="timeline-row"><strong>00:41</strong> 终端执行命令，文件发生修改</div>
+            <div class="timeline-row"><strong>01:10</strong> 用户点击结束录制，进入分析流程</div>
+          </div>
+        </section>
+
+        <aside class="inspector">
+          <div class="eyebrow">会话检查器</div>
+          <div class="setting-row">
+            <div class="title">授权采集</div>
+            <div class="desc">窗口标题、浏览器 URL、终端命令、文件变化和剪贴板均可单独开关。</div>
+          </div>
+          <div class="setting-row">
+            <div class="title">分析状态</div>
+            <div class="desc">关键帧抽取 → OCR → 任务建模 → 能力获取 → 技能生成。</div>
+          </div>
+          <div class="setting-row">
+            <div class="title">待用户确认</div>
+            <div class="desc">安装外部工具、访问私有资源、使用 API key 或一键安装到目标 agent 前必须确认。</div>
+          </div>
+          <div class="setting-row">
+            <div class="title">沙盒结果</div>
+            <div class="desc">显示测试输入、执行命令、输出产物和失败修复建议。</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>端到端流水线</h2>
+      <div class="pipeline" aria-label="端到端流水线">
+        <div class="stage capture">
+          <div class="eyebrow">01</div>
+          <div class="title">Session Capture</div>
+          <div class="desc">手动开始/结束录屏，采集用户授权的上下文。</div>
+        </div>
+        <div class="stage trace">
+          <div class="eyebrow">02</div>
+          <div class="title">Trace Builder</div>
+          <div class="desc">把视频、OCR、事件和日志对齐成可审计时间线。</div>
+        </div>
+        <div class="stage understand">
+          <div class="eyebrow">03</div>
+          <div class="title">Task Understanding</div>
+          <div class="desc">识别目的、输入输出、关键动作和可忽略动作。</div>
+        </div>
+        <div class="stage acquire">
+          <div class="eyebrow">04</div>
+          <div class="title">Capability Acquisition</div>
+          <div class="desc">复用、安装、生成或请求授权获取非 GUI 能力。</div>
+        </div>
+        <div class="stage skill">
+          <div class="eyebrow">05</div>
+          <div class="title">Skill Synthesizer</div>
+          <div class="desc">生成 SKILL.md、脚本、依赖、测试和说明。</div>
+        </div>
+        <div class="stage verify">
+          <div class="eyebrow">06</div>
+          <div class="title">Sandbox Verifier</div>
+          <div class="desc">在临时目录或测试账号中试运行并产出报告。</div>
+        </div>
+        <div class="stage publish">
+          <div class="eyebrow">07</div>
+          <div class="title">Skill Exporter</div>
+          <div class="desc">预览技能内容，打开目录，或一键安装到 Codex / Claude Code。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>录屏工具风格的生成结果页</h2>
+      <div class="workspace">
+        <div class="toolbar">
+          <div class="button primary">一键安装到 Codex</div>
+          <div class="button">一键安装到 Claude Code</div>
+          <div class="button">打开技能目录</div>
+          <div class="button">重新验证</div>
+          <div class="button">导出压缩包</div>
+        </div>
+        <div class="preview-pane">
+          <div class="file-tree">
+            <div class="title">生成目录</div>
+            <code>meeting-summary-skill/
+  SKILL.md
+  scripts/
+    run.ts
+    validate.ts
+  references/
+    capability-plan.json
+    task-model.json
+  tests/
+    fixture.json
+  README.md</code>
+          </div>
+          <div class="code-preview">
+            <div class="title">内容预览</div>
+            <code># Meeting Summary Skill
+
+Use this skill when the user wants to...
+
+## Workflow
+1. Parse input source
+2. Call approved API/CLI
+3. Generate structured result
+4. Validate output</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div>
+        <h2>核心模块边界</h2>
+        <div class="module-grid">
+          <div class="module">
+            <div class="title">Recorder</div>
+            <div class="desc">屏幕录制、权限检测、session 元数据。</div>
+          </div>
+          <div class="module">
+            <div class="title">Context Collector</div>
+            <div class="desc">窗口、URL、终端、文件、剪贴板等可开关采集器。</div>
+          </div>
+          <div class="module">
+            <div class="title">Task Modeler</div>
+            <div class="desc">从观察记录转成任务语义模型，不绑定工具实现。</div>
+          </div>
+          <div class="module">
+            <div class="title">Capability Engine</div>
+            <div class="desc">搜索本机与网络能力，安装或生成工具，并处理授权。</div>
+          </div>
+          <div class="module">
+            <div class="title">Skill Generator</div>
+            <div class="desc">把任务模型和能力计划合成为 Codex skill package。</div>
+          </div>
+          <div class="module">
+            <div class="title">Review UI</div>
+            <div class="desc">展示时间线、模型、权限请求、diff 和验证结果。</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>中间产物</h2>
+        <div class="artifact-flow">
+          <div class="artifact">
+            <code>session.json</code>
+            <div class="desc">录制入口索引：视频、授权、目标描述和产物路径。</div>
+          </div>
+          <div class="artifact">
+            <code>trace.json</code>
+            <div class="desc">按时间排序的观察事件，只描述发生了什么。</div>
+          </div>
+          <div class="artifact">
+            <code>task-model.json</code>
+            <div class="desc">任务目的、输入输出、前置条件、关键动作和风险。</div>
+          </div>
+          <div class="artifact">
+            <code>capability-plan.json</code>
+            <div class="desc">工具来源、安装方式、权限、风险、版本和验证方法。</div>
+          </div>
+          <div class="artifact">
+            <code>skill-package/</code>
+            <div class="desc">最终技能目录：SKILL.md、scripts、tests、references，可预览、打开、导出或安装。</div>
+          </div>
+          <div class="artifact">
+            <code>verification.json</code>
+            <div class="desc">沙盒试运行输入、命令、结果检查和失败原因。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Capability Acquisition 决策梯</h2>
+      <div class="capability-ladder">
+        <div class="capability">
+          <div class="eyebrow">优先级 1</div>
+          <div class="title">Reuse</div>
+          <div class="desc">搜索本机已有 CLI、API client、MCP 工具、Codex skills、项目脚本和系统命令。</div>
+        </div>
+        <div class="capability">
+          <div class="eyebrow">优先级 2</div>
+          <div class="title">Install</div>
+          <div class="desc">搜索官方文档、包管理器、SDK、CLI、MCP server 或 OpenAPI spec，用户确认后安装。</div>
+        </div>
+        <div class="capability">
+          <div class="eyebrow">优先级 3</div>
+          <div class="title">Generate</div>
+          <div class="desc">生成轻量脚本、API wrapper、CLI adapter、数据转换器或测试夹具。</div>
+        </div>
+        <div class="capability">
+          <div class="eyebrow">需要判断</div>
+          <div class="title">Escalate / Reject</div>
+          <div class="desc">需要权限时说明原因并请求授权；涉及绕过安全、伪造身份或未授权数据时拒绝。</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      设计原则：视频负责“理解人类示范”，工具/API/CLI/code 负责“完成同类任务”。每个阶段都保存可审查中间产物，让用户能纠正模型理解，而不是只能接受黑盒结果。
+    </div>
+  </main>
+</body>
+</html>
