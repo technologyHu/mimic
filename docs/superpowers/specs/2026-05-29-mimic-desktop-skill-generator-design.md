@@ -1,115 +1,115 @@
-# Mimic Desktop Skill Generator Design
+# Mimic 桌面技能生成器设计
 
-## Summary
+## 概要
 
-Mimic is a macOS-first desktop recording application that turns a human desktop demonstration into a reviewable, testable local agent skill package. The user manually starts and ends a screen recording, optionally grants local context collection permissions, describes the task goal, and lets the app infer the task purpose, key actions, workflow, and non-GUI automation path.
+Mimic 是一个 macOS 优先的桌面录屏应用，用来把一次人类桌面演示转化为可审查、可测试的本地 Agent 技能包。用户手动开始和结束录屏，按需授权采集本机上下文，描述任务目标，然后由应用识别任务目的、关键动作、工作流程，以及可替代 GUI 操作的自动化路径。
 
-The MVP generates a local skill package rather than directly operating the GUI. The generated package can be inspected, opened in Finder, manually installed, exported, or installed with one click into Codex or Claude Code.
+MVP 生成的是本地技能包，而不是直接回放或操控 GUI。生成的技能包可以被查看、在 Finder 中打开、手动安装、导出，也可以通过按钮一键安装到 Codex 或 Claude Code。
 
-## Product Shape
+## 产品形态
 
-The application should feel like a recording tool first. The primary screen focuses on starting a recording, selecting a window or screen, describing the task goal, and seeing recording state. Analysis, skill generation, and verification happen after recording ends.
+应用首先应该像一个录屏工具。主界面聚焦开始录制、选择窗口或屏幕、描述任务目标、查看录制状态。分析、技能生成和验证发生在录屏结束之后。
 
-The app shell has four main areas:
+桌面应用外壳包含四个主要区域：
 
-- Recording Sessions: start, pause, stop, describe, analyze, and review a session.
-- Permission Center: manage screen recording, accessibility, browser URL, terminal history, file event, and clipboard collection permissions.
-- Skill Library: view generated skills, inspect files, rerun verification, export, or install into supported agents.
-- Run History: revisit previous recordings, traces, task models, capability plans, generated packages, and verification reports.
+- 录制会话：开始、暂停、停止、描述、分析和审查一次会话。
+- 权限中心：管理屏幕录制、辅助功能、浏览器 URL、终端历史、文件事件和剪贴板采集权限。
+- 技能库：查看生成的技能、检查文件、重新验证、导出或安装到支持的 Agent。
+- 运行历史：回看历史录屏、时间线、任务模型、能力计划、技能包和验证报告。
 
-The generated result page includes:
+生成结果页包含：
 
-- File tree for the generated skill package.
-- Content preview for `SKILL.md`, scripts, tests, references, and README.
-- One-click install to Codex.
-- One-click install to Claude Code.
-- Open skill directory.
-- Rerun sandbox verification.
-- Export package as an archive.
+- 生成技能包的文件树。
+- `SKILL.md`、脚本、测试、引用资料和 README 的内容预览。
+- 一键安装到 Codex。
+- 一键安装到 Claude Code。
+- 打开技能目录。
+- 重新运行沙盒验证。
+- 导出压缩包。
 
-## Scope
+## 范围
 
-### MVP Includes
+### MVP 包含
 
-- macOS desktop app as the primary product surface.
-- Manual screen recording start and stop.
-- Optional user goal description after or before recording.
-- Explicitly authorized context collection.
-- Local, stage-based processing pipeline with reviewable intermediate artifacts.
-- Task understanding from video, OCR, event timeline, and user goal description.
-- Capability acquisition through local discovery, network search, install proposals, generated adapters, and permission escalation.
-- Skill package generation for local agent use.
-- Sandboxed verification in a temporary directory or user-selected test workspace.
-- User-controlled install/export flow rather than automatic installation.
+- 以 macOS 桌面应用作为主要产品界面。
+- 手动开始和结束屏幕录制。
+- 录制前或录制后可选填写任务目标描述。
+- 显式授权的上下文采集。
+- 本地分阶段处理流水线，并保存可审查的中间产物。
+- 基于视频、OCR、事件时间线和用户目标描述理解任务。
+- 通过本机发现、网络搜索、安装建议、生成适配器和权限升级获取能力。
+- 生成供本地 Agent 使用的技能包。
+- 在临时目录或用户选择的测试工作区中进行沙盒验证。
+- 用户可控的安装和导出流程，不自动安装。
 
-### MVP Excludes
+### MVP 不包含
 
-- Perfect automation for every desktop application.
-- GUI replay as the final automation mechanism.
-- Automatic installation without user review.
-- Cross-platform desktop support beyond architecture seams for future work.
-- Bypassing application security, service terms, or authorization boundaries.
+- 对所有桌面应用的完美自动化。
+- 把 GUI 回放作为最终自动化机制。
+- 未经用户审查的自动安装。
+- 深度跨平台支持；只保留未来扩展所需的架构边界。
+- 绕过应用安全机制、服务条款或授权边界。
 
-## Architecture
+## 架构
 
-The architecture is a local pipeline behind a recording-tool desktop shell. Each stage writes structured artifacts so the user and developer can inspect, correct, and rerun the workflow from intermediate states.
+整体架构是在录屏工具式桌面外壳后面运行一条本地流水线。每个阶段都会写入结构化产物，方便用户和开发者检查、纠正，并从中间状态重新运行。
 
-### Stage 1: Session Capture
+### 阶段 1：会话采集
 
-The user starts and stops recording manually. The app records the screen and optional microphone audio, checks macOS permissions, stores session metadata, and records which context collectors were enabled.
+用户手动开始和结束录屏。应用录制屏幕和可选麦克风音频，检查 macOS 权限，保存会话元数据，并记录启用了哪些上下文采集器。
 
-Output:
+输出：
 
 - `session.json`
-- Raw screen recording
-- Optional audio recording
+- 原始屏幕录制文件
+- 可选音频录制文件
 
-### Stage 2: Context Collection
+### 阶段 2：上下文采集
 
-The app collects only the context types the user explicitly enabled. Candidate collectors include foreground app, window title, browser URL, terminal command history, file system changes, clipboard changes, and accessibility-derived UI metadata where permission is granted.
+应用只采集用户显式启用的上下文类型。候选采集器包括前台应用、窗口标题、浏览器 URL、终端命令历史、文件系统变化、剪贴板变化，以及已授权情况下的辅助功能 UI 元数据。
 
-Each collector can be enabled or disabled independently.
+每一种采集器都可以独立开启或关闭。
 
-Output:
+输出：
 
-- Timestamped context event streams
+- 带时间戳的上下文事件流
 
-### Stage 3: Trace Builder
+### 阶段 3：轨迹构建
 
-The trace builder aligns video, keyframes, OCR, mouse and keyboard observations, and context events into a single timeline. This stage describes what happened without deciding why it happened.
+轨迹构建器把视频、关键帧、OCR、鼠标和键盘观察结果，以及上下文事件对齐成一条时间线。这个阶段只描述发生了什么，不判断为什么发生。
 
-Output:
+输出：
 
 - `trace.json`
 
-### Stage 4: Task Understanding
+### 阶段 4：任务理解
 
-A multimodal model reads the trace, video summary, OCR, context logs, and user goal description. It produces a semantic task model that identifies task purpose, inputs, outputs, preconditions, key actions, irrelevant actions, privacy needs, permission needs, and likely automation boundaries.
+多模态模型读取轨迹、视频摘要、OCR、上下文日志和用户目标描述，生成语义任务模型。任务模型识别任务目的、输入、输出、前置条件、关键动作、无关动作、隐私需求、权限需求和可能的自动化边界。
 
-Output:
+输出：
 
 - `task-model.json`
 
-### Stage 5: Capability Acquisition
+### 阶段 5：能力获取
 
-The capability engine turns the task model into a plan for completing the task without GUI operation. It follows this priority order:
+能力引擎把任务模型转化为“不操作 GUI 也能完成任务”的执行计划。它按以下优先级工作：
 
-1. Reuse: search local CLI tools, API clients, MCP tools, existing Codex or Claude skills, project scripts, system tools, and package managers.
-2. Install: search official documentation, package managers, SDKs, CLI tools, MCP servers, OpenAPI specifications, or trusted repositories. Installation requires user confirmation.
-3. Generate: create lightweight scripts, API wrappers, CLI adapters, data converters, validators, fixtures, or test harnesses.
-4. Escalate or Reject: request authorization when extra permissions, accounts, API keys, private repositories, paid services, or sensitive data access are required. Reject paths that require bypassing security, impersonation, unauthorized data access, or violating service rules.
+1. 复用：搜索本机 CLI 工具、API 客户端、MCP 工具、已有 Codex 或 Claude 技能、项目脚本、系统工具和包管理器。
+2. 安装：搜索官方文档、包管理器、SDK、CLI 工具、MCP server、OpenAPI 规格或可信仓库。安装必须由用户确认。
+3. 生成：创建轻量脚本、API wrapper、CLI adapter、数据转换器、验证器、测试夹具或测试运行器。
+4. 请求授权或拒绝：当需要额外权限、账号、API key、私有仓库、付费服务或敏感数据访问时请求用户授权。对于绕过安全机制、伪造身份、未授权数据访问或违反服务规则的路径，必须拒绝。
 
-Every capability candidate records source, trust level, version, installation method, permission needs, risk, authorization status, and verification method.
+每个候选能力都记录来源、可信等级、版本、安装方式、权限需求、风险、授权状态和验证方式。
 
-Output:
+输出：
 
 - `capability-plan.json`
 
-### Stage 6: Skill Synthesis
+### 阶段 6：技能合成
 
-The skill generator creates a local package containing the instructions and code needed by an agent to perform the task through tools, APIs, CLIs, or code.
+技能生成器创建一个本地包，包含 Agent 通过工具、API、CLI 或代码完成任务所需的说明和代码。
 
-Expected package shape:
+预期包结构：
 
 ```text
 generated-skill/
@@ -123,148 +123,148 @@ generated-skill/
   manifest.json
 ```
 
-The skill must explain when to use it, what inputs it expects, which permissions or credentials it needs, how it executes, how it validates results, and how it fails safely.
+技能必须说明何时使用、期待哪些输入、需要哪些权限或凭据、如何执行、如何验证结果，以及如何安全失败。
 
-Output:
+输出：
 
 - `skill-package/`
 
-### Stage 7: Sandbox Verification
+### 阶段 7：沙盒验证
 
-The verifier runs the generated skill in a temporary directory, a test workspace, or a user-selected test account. Verification focuses on whether the skill can produce the target result through non-GUI mechanisms, not whether it visually reproduces the recording.
+验证器在临时目录、测试工作区或用户选择的测试账号中运行生成的技能。验证重点是技能能否通过非 GUI 机制产出目标结果，而不是视觉上复现录屏。
 
-Output:
+输出：
 
 - `verification.json`
 - `verification-report.md`
 
-### Stage 8: Skill Export
+### 阶段 8：技能导出
 
-The app does not automatically install generated skills. It shows the package contents and gives the user explicit actions:
+应用不会自动安装生成的技能。它展示技能包内容，并向用户提供明确操作：
 
-- Install to Codex.
-- Install to Claude Code.
-- Open skill directory.
-- Export archive.
-- Rerun verification.
-- Edit or regenerate package.
+- 安装到 Codex。
+- 安装到 Claude Code。
+- 打开技能目录。
+- 导出压缩包。
+- 重新运行验证。
+- 编辑或重新生成技能包。
 
-## Core Modules
+## 核心模块
 
-### Recorder
+### 录制器
 
-Owns macOS screen capture, recording state, optional audio capture, and permission status.
+负责 macOS 屏幕采集、录制状态、可选音频采集和权限状态。
 
-### Context Collector
+### 上下文采集器
 
-Owns modular collectors for foreground app, window title, browser URL, terminal command history, file events, clipboard changes, and accessibility metadata.
+负责前台应用、窗口标题、浏览器 URL、终端命令历史、文件事件、剪贴板变化和辅助功能元数据等模块化采集器。
 
-### Trace Builder
+### 轨迹构建器
 
-Owns event alignment, keyframe indexing, OCR attachment, and timeline normalization.
+负责事件对齐、关键帧索引、OCR 附加和时间线归一化。
 
-### Task Modeler
+### 任务建模器
 
-Owns semantic task extraction from trace artifacts and the user goal description.
+负责从轨迹产物和用户目标描述中提取语义任务。
 
-### Capability Acquisition Engine
+### 能力获取引擎
 
-Owns local discovery, network search planning, install proposals, generated adapters, permission escalation, and risk classification.
+负责本机发现、网络搜索规划、安装建议、生成适配器、权限升级和风险分类。
 
-### Skill Generator
+### 技能生成器
 
-Owns package generation for Codex and Claude Code compatible skill formats where possible.
+负责生成技能包，并尽可能兼容 Codex 和 Claude Code 的技能格式。
 
-### Sandbox Runner
+### 沙盒运行器
 
-Owns isolated execution, fixture creation, command invocation, output inspection, and report generation.
+负责隔离执行、测试夹具创建、命令调用、输出检查和报告生成。
 
-### Review UI
+### 审查界面
 
-Owns user-visible review of timeline, task model, capability plan, generated files, permissions, install targets, and verification status.
+负责向用户展示时间线、任务模型、能力计划、生成文件、权限、安装目标和验证状态。
 
-## Data Artifacts
+## 数据产物
 
 ### `session.json`
 
-Session index containing recording paths, time range, enabled collectors, user goal description, app version, model versions, and artifact paths.
+会话索引，包含录制路径、时间范围、启用的采集器、用户目标描述、应用版本、模型版本和产物路径。
 
 ### `trace.json`
 
-Time-ordered observations such as window changes, URL changes, OCR snippets, visible UI text, typed text, commands, file changes, and clipboard changes.
+按时间排序的观察记录，例如窗口变化、URL 变化、OCR 片段、可见 UI 文本、输入文本、命令、文件变化和剪贴板变化。
 
 ### `task-model.json`
 
-Semantic task description containing goal, input schema, output schema, preconditions, key actions, irrelevant actions, edge cases, risks, and confidence levels.
+语义任务描述，包含目标、输入 schema、输出 schema、前置条件、关键动作、无关动作、边界情况、风险和置信度。
 
 ### `capability-plan.json`
 
-Capability candidates and selected execution plan, including source, install command, generated code paths, credentials required, authorization status, risk, and verification strategy.
+候选能力和选定执行计划，包含来源、安装命令、生成代码路径、所需凭据、授权状态、风险和验证策略。
 
 ### `skill-package/`
 
-Generated skill directory containing instructions, scripts, references, tests, manifest, and README.
+生成的技能目录，包含说明、脚本、引用资料、测试、manifest 和 README。
 
 ### `verification.json`
 
-Machine-readable verification result containing fixture inputs, commands run, outputs checked, pass/fail status, errors, and repair suggestions.
+机器可读的验证结果，包含测试输入、运行命令、检查的输出、通过或失败状态、错误和修复建议。
 
-## User Interaction Flow
+## 用户交互流程
 
-1. User opens Mimic and lands on the recording screen.
-2. User selects capture target and optional context collectors.
-3. App explains required permissions and asks for authorization only when needed.
-4. User starts recording and demonstrates a task in any desktop application.
-5. User stops recording and optionally adds or edits the task goal description.
-6. App builds the trace and shows the timeline.
-7. App proposes a task model and lets the user review or correct it.
-8. App creates a capability plan. If a tool install, network fetch, credential, or sensitive access is required, it pauses for confirmation.
-9. App generates a skill package.
-10. App runs sandbox verification and displays the result.
-11. User previews generated files.
-12. User chooses one-click install to Codex, one-click install to Claude Code, open directory, export, edit, or regenerate.
+1. 用户打开 Mimic，进入录制页面。
+2. 用户选择录制目标和可选上下文采集器。
+3. 应用解释所需权限，并只在必要时请求授权。
+4. 用户开始录制，并在任意桌面应用中示范任务。
+5. 用户停止录制，并可选补充或修改任务目标描述。
+6. 应用构建轨迹并展示时间线。
+7. 应用提出任务模型，用户可以审查或纠正。
+8. 应用创建能力计划。如果需要安装工具、网络获取、凭据或敏感访问，流程暂停并等待确认。
+9. 应用生成技能包。
+10. 应用运行沙盒验证并展示结果。
+11. 用户预览生成文件。
+12. 用户选择一键安装到 Codex、一键安装到 Claude Code、打开目录、导出、编辑或重新生成。
 
-## Permission And Safety Model
+## 权限和安全模型
 
-Mimic must make permissions explicit and inspectable. It should never silently install tools, transmit sensitive data, read private resources, use credentials, or publish generated skills.
+Mimic 必须让权限显式且可检查。它不应静默安装工具、传输敏感数据、读取私有资源、使用凭据或发布生成的技能。
 
-Authorization prompts must explain:
+授权提示必须说明：
 
-- What resource will be accessed.
-- Why access is required.
-- Whether data leaves the machine.
-- What will be installed or generated.
-- Whether authorization is one-time or persistent.
-- What degraded path exists if the user declines.
+- 将访问什么资源。
+- 为什么需要访问。
+- 数据是否会离开本机。
+- 会安装或生成什么。
+- 授权是一次性的还是持久的。
+- 如果用户拒绝，是否存在降级路径。
 
-The app must reject requests that require bypassing security mechanisms, impersonating another user, accessing data without authorization, or violating service rules.
+应用必须拒绝需要绕过安全机制、伪造身份、未授权访问数据或违反服务规则的请求。
 
-## Error Handling
+## 错误处理
 
-The pipeline should fail with recoverable, stage-specific errors:
+流水线应该以可恢复的、分阶段的错误方式失败：
 
-- Missing macOS permission: show the exact permission and how to grant it.
-- Low-confidence task model: ask the user to edit the goal, mark key steps, or provide another sample.
-- No safe capability found: show searched options and ask whether to authorize install, credentials, or generated adapter code.
-- Install failed: show command, error, rollback state, and alternate option.
-- Generated code failed tests: show failing test and offer regeneration or manual edit.
-- Sandbox verification failed: show fixture, command, output diff, and repair suggestions.
+- 缺少 macOS 权限：显示缺少的具体权限以及如何授予。
+- 任务模型置信度低：请用户编辑目标、标记关键步骤或提供另一个样本。
+- 没有找到安全能力：展示已搜索选项，并询问是否授权安装、凭据或生成适配器代码。
+- 安装失败：展示命令、错误、回滚状态和替代方案。
+- 生成代码测试失败：展示失败测试，并提供重新生成或手动编辑入口。
+- 沙盒验证失败：展示测试夹具、命令、输出差异和修复建议。
 
-## Testing Strategy
+## 测试策略
 
-MVP testing should focus on stage boundaries and artifact correctness:
+MVP 测试应聚焦阶段边界和产物正确性：
 
-- Unit tests for artifact schemas and validation.
-- Unit tests for permission gating and collector enablement.
-- Golden tests for trace builder output from sample event streams.
-- Model-output contract tests for `task-model.json` and `capability-plan.json`.
-- Skill package snapshot tests.
-- Sandbox runner integration tests using harmless local fixtures.
-- UI tests for recording controls, permission prompts, result preview, install buttons, and open-directory behavior.
+- 数据产物 schema 和校验的单元测试。
+- 权限门控和采集器启用逻辑的单元测试。
+- 基于示例事件流的轨迹构建黄金测试。
+- `task-model.json` 和 `capability-plan.json` 的模型输出契约测试。
+- 技能包快照测试。
+- 使用无害本地夹具的沙盒运行器集成测试。
+- 覆盖录制控制、权限提示、结果预览、安装按钮和打开目录行为的 UI 测试。
 
-## Open Design Notes
+## 设计备注
 
-- The first implementation should optimize for local transparency and debuggability over invisible automation.
-- macOS should be implemented deeply before cross-platform abstractions become a priority.
-- Browser companion and diagrams are design aids only; the product itself is a native-style desktop recording tool.
-- Installing into Codex and Claude Code should be explicit button actions after content review.
+- 第一版实现应该优先追求本地透明度和可调试性，而不是不可见的自动化。
+- 在深入实现 macOS 之前，不应优先投入跨平台抽象。
+- 浏览器伴随页面和图示只是设计辅助；产品本身是原生风格的桌面录屏工具。
+- 安装到 Codex 和 Claude Code 必须是用户查看内容后的显式按钮操作。

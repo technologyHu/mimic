@@ -426,37 +426,37 @@
       <div class="pipeline" aria-label="端到端流水线">
         <div class="stage capture">
           <div class="eyebrow">01</div>
-          <div class="title">Session Capture</div>
+          <div class="title">会话采集</div>
           <div class="desc">手动开始/结束录屏，采集用户授权的上下文。</div>
         </div>
         <div class="stage trace">
           <div class="eyebrow">02</div>
-          <div class="title">Trace Builder</div>
+          <div class="title">轨迹构建</div>
           <div class="desc">把视频、OCR、事件和日志对齐成可审计时间线。</div>
         </div>
         <div class="stage understand">
           <div class="eyebrow">03</div>
-          <div class="title">Task Understanding</div>
+          <div class="title">任务理解</div>
           <div class="desc">识别目的、输入输出、关键动作和可忽略动作。</div>
         </div>
         <div class="stage acquire">
           <div class="eyebrow">04</div>
-          <div class="title">Capability Acquisition</div>
+          <div class="title">能力获取</div>
           <div class="desc">复用、安装、生成或请求授权获取非 GUI 能力。</div>
         </div>
         <div class="stage skill">
           <div class="eyebrow">05</div>
-          <div class="title">Skill Synthesizer</div>
+          <div class="title">技能合成</div>
           <div class="desc">生成 SKILL.md、脚本、依赖、测试和说明。</div>
         </div>
         <div class="stage verify">
           <div class="eyebrow">06</div>
-          <div class="title">Sandbox Verifier</div>
+          <div class="title">沙盒验证</div>
           <div class="desc">在临时目录或测试账号中试运行并产出报告。</div>
         </div>
         <div class="stage publish">
           <div class="eyebrow">07</div>
-          <div class="title">Skill Exporter</div>
+          <div class="title">技能导出</div>
           <div class="desc">预览技能内容，打开目录，或一键安装到 Codex / Claude Code。</div>
         </div>
       </div>
@@ -489,15 +489,15 @@
           </div>
           <div class="code-preview">
             <div class="title">内容预览</div>
-            <code># Meeting Summary Skill
+            <code># 会议纪要技能
 
-Use this skill when the user wants to...
+当用户需要从会议材料生成结构化纪要时使用此技能。
 
-## Workflow
-1. Parse input source
-2. Call approved API/CLI
-3. Generate structured result
-4. Validate output</code>
+## 工作流程
+1. 解析输入来源
+2. 调用已授权的 API/CLI
+3. 生成结构化结果
+4. 验证输出</code>
           </div>
         </div>
       </div>
@@ -566,26 +566,26 @@ Use this skill when the user wants to...
     </section>
 
     <section class="band">
-      <h2>Capability Acquisition 决策梯</h2>
+      <h2>能力获取决策梯</h2>
       <div class="capability-ladder">
         <div class="capability">
           <div class="eyebrow">优先级 1</div>
-          <div class="title">Reuse</div>
+          <div class="title">复用</div>
           <div class="desc">搜索本机已有 CLI、API client、MCP 工具、Codex skills、项目脚本和系统命令。</div>
         </div>
         <div class="capability">
           <div class="eyebrow">优先级 2</div>
-          <div class="title">Install</div>
+          <div class="title">安装</div>
           <div class="desc">搜索官方文档、包管理器、SDK、CLI、MCP server 或 OpenAPI spec，用户确认后安装。</div>
         </div>
         <div class="capability">
           <div class="eyebrow">优先级 3</div>
-          <div class="title">Generate</div>
+          <div class="title">生成</div>
           <div class="desc">生成轻量脚本、API wrapper、CLI adapter、数据转换器或测试夹具。</div>
         </div>
         <div class="capability">
           <div class="eyebrow">需要判断</div>
-          <div class="title">Escalate / Reject</div>
+          <div class="title">请求授权 / 拒绝</div>
           <div class="desc">需要权限时说明原因并请求授权；涉及绕过安全、伪造身份或未授权数据时拒绝。</div>
         </div>
       </div>
