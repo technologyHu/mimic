@@ -1,0 +1,28 @@
+[project]
+name = "mimic-core"
+version = "0.1.0"
+description = "Mimic Python core capability package"
+requires-python = ">=3.11"
+dependencies = [
+  "openjiuwen @ git+https://atomgit.com/openJiuwen/agent-core.git@develop",
+  "pydantic>=2.10,<3"
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.3,<9"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/ut"]
+pythonpath = ["python"]

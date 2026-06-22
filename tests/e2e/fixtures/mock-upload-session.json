@@ -1,0 +1,34 @@
+{
+  "sessionId": "mock-upload-macos-mvp",
+  "sourceVideo": {
+    "kind": "upload",
+    "fixturePath": "tests/e2e/fixtures/sample-task-demo.mov",
+    "note": "The mock smoke test does not require this video file to exist; the real macOS path must use an actual user-selected .mov or .mp4."
+  },
+  "goalDescription": "Turn a demonstrated desktop workflow into a reviewable local Agent skill package.",
+  "expectedFlow": [
+    "upload-video",
+    "model-understanding",
+    "capability-plan",
+    "skill-generation",
+    "sandbox-verification",
+    "export-archive",
+    "install-confirmation",
+    "delete-session"
+  ],
+  "mockable": [
+    "local task-understanding provider",
+    "local capability-plan heuristics",
+    "fixture-only verification",
+    "export config and command presence",
+    "install confirmation guard",
+    "delete confirmation guard"
+  ],
+  "requiresRealMac": [
+    "actual screen recording permission",
+    "actual Accessibility permission",
+    "actual browser URL AppleScript permission when enabled",
+    "actual Codex or Claude Code install target",
+    "actual model API key for non-local providers"
+  ]
+}

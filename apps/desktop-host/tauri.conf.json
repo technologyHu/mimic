@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mimic",
+  "version": "0.1.0",
+  "identifier": "com.mimic.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../desktop-ui/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Mimic",
+        "width": 1280,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/128x128.png",
+      "icons/128x128@2x.png"
+    ],
+    "publisher": "Mimic",
+    "copyright": "Copyright © 2026 Mimic",
+    "category": "DeveloperTool",
+    "shortDescription": "Generate local Agent skills from macOS task recordings.",
+    "longDescription": "Mimic imports or records a macOS task demonstration, prepares a reviewable task model and capability plan, generates a local skill package, and lets the user explicitly verify, export, or install it.",
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": true,
+      "dmg": {
+        "windowSize": {
+          "width": 660,
+          "height": 420
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 170
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 170
+        }
+      }
+    }
+  }
+}
